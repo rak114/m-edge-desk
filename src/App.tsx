@@ -12,6 +12,7 @@ import { SearchDeck } from './components/SearchDeck';
 import { QuickLaunch } from './components/QuickLaunch';
 import { IntelligenceChart } from './components/IntelligenceChart';
 import { ConfigDrawer, ConfigTab } from './components/ConfigDrawer';
+import { AmbientBackdrop } from './components/AmbientBackdrop';
 
 function matchesHotkey(e: KeyboardEvent, hotkey: string): boolean {
   const normalized = hotkey.trim().toLowerCase();
@@ -179,10 +180,32 @@ export function App() {
     setDrawerOpen(true);
   };
 
+  const hasCustomBgImage = Boolean(config.profile.backgroundImageUrl.trim());
+  const backdropClass =
+    config.profile.backdropStyle === 'minimal'
+      ? 'bg-minimal-canvas'
+      : 'bg-antigravity-canvas';
+
   return (
-    <div className="bg-antigravity-canvas min-h-screen w-full px-5 sm:px-8 py-3.5 sm:py-4 flex flex-col justify-center">
+    <div
+      className={`${backdropClass} relative min-h-screen w-full px-5 sm:px-8 py-3.5 sm:py-4 flex flex-col justify-center overflow-x-hidden`}
+      style={
+        hasCustomBgImage
+          ? {
+              backgroundImage: `linear-gradient(rgba(244,247,252,0.45), rgba(244,247,252,0.45)), url(${config.profile.backgroundImageUrl.trim()})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundAttachment: 'fixed',
+            }
+          : undefined
+      }
+    >
+      <AmbientBackdrop
+        enabled={!hasCustomBgImage && config.profile.backdropStyle === 'antigravity'}
+      />
+
       <main
-        className={`w-full max-w-[1060px] mx-auto flex flex-col gap-3.5 transition-opacity duration-200 ${
+        className={`relative z-10 w-full max-w-[1060px] mx-auto flex flex-col gap-3.5 transition-opacity duration-200 ${
           hydrated ? 'opacity-100' : 'opacity-0'
         }`}
       >

@@ -361,6 +361,53 @@ export function ConfigDrawer({
                 </div>
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="space-y-1.5 block">
+                  <span className="text-xs font-medium text-slate-600">背景氛围风格</span>
+                  <select
+                    value={draft.profile.backdropStyle}
+                    onChange={(e) =>
+                      syncDraft({
+                        ...draft,
+                        profile: {
+                          ...draft.profile,
+                          backdropStyle: e.target.value as
+                            | 'antigravity'
+                            | 'mesh'
+                            | 'minimal',
+                        },
+                      })
+                    }
+                    className={inputClass}
+                  >
+                    <option value="antigravity">Antigravity 微光 + 失重微粒（推荐）</option>
+                    <option value="mesh">柔和极光网格（静态无动画）</option>
+                    <option value="minimal">极简浅灰点阵</option>
+                  </select>
+                </label>
+
+                <label className="space-y-1.5 block">
+                  <span className="text-xs font-medium text-slate-600">
+                    自定义壁纸 URL（可选，留空用默认氛围）
+                  </span>
+                  <input
+                    type="text"
+                    value={draft.profile.backgroundImageUrl}
+                    onChange={(e) =>
+                      syncDraft({
+                        ...draft,
+                        profile: {
+                          ...draft.profile,
+                          backgroundImageUrl: e.target.value,
+                        },
+                      })
+                    }
+                    placeholder="https://..."
+                    className={`${inputClass} font-mono-clean`}
+                  />
+                </label>
+              </div>
+
               <div className="flex flex-wrap gap-6 pt-1">
                 <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                   <input

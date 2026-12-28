@@ -4,6 +4,8 @@
     "title": "Edge Deck",
     "subtitle": "AI Workspace",
     "accentColor": "#3b82f6",
+    "backdropStyle": "antigravity",
+    "backgroundImageUrl": "",
     "showClockSeconds": false,
     "openInNewTab": false,
     "customCss": ""

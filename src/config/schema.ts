@@ -46,6 +46,8 @@ export const ProfileConfigSchema = z.object({
   title: z.string().default('Edge Deck'),
   subtitle: z.string().default('AI Workspace'),
   accentColor: z.string().default('#3b82f6'),
+  backdropStyle: z.enum(['antigravity', 'mesh', 'minimal']).default('antigravity'),
+  backgroundImageUrl: z.string().default(''),
   showClockSeconds: z.boolean().default(false),
   openInNewTab: z.boolean().default(false),
   customCss: z.string().default(''),

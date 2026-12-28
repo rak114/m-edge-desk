@@ -47,6 +47,70 @@ export function App() {
 
   const searchInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
+  const focusSearchByIndex = useCallback(
+    (index: number): boolean => {
+      const enabled = config.searchEngines.filter((e) => e.enabled);
+      const targetEngine = enabled[index];
+      if (!targetEngine) return false;
+      const inputEl = searchInputRefs.current[targetEngine.id];
+      if (!inputEl) return false;
+      window.focus();
+      inputEl.focus();
+      inputEl.select();
+      return document.hasFocus() && document.activeElement === inputEl;
+    },
+    [config.searchEngines],
+  );
+
+  // Handle ?focus=0/1/2 query param triggered by browser-level Alt+1/2/3 command
+  useEffect(() => {
+    if (!hydrated) return;
+    const params = new URLSearchParams(window.location.search);
+    const focusParam = params.get('focus');
+    if (focusParam === null) return;
+    const idx = Number(focusParam);
+    if (!Number.isInteger(idx) || idx < 0) return;
+
+    const raf = window.requestAnimationFrame(() => {
+      focusSearchByIndex(idx);
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [hydrated, focusSearchByIndex]);
+
+  // Listen for background.js chrome.commands messages (works even when focus is in Edge address bar)
+  useEffect(() => {
+    if (
+      typeof chrome === 'undefined' ||
+      typeof chrome.runtime === 'undefined' ||
+      !chrome.runtime.onMessage
+    ) {
+      return;
+    }
+
+    const listener = (
+      message: unknown,
+      _sender: chrome.runtime.MessageSender,
+      sendResponse: (response?: unknown) => void,
+    ) => {
+      if (
+        message &&
+        typeof message === 'object' &&
+        (message as { type?: string }).type === 'FOCUS_SEARCH_INDEX'
+      ) {
+        const idx = (message as { index?: number }).index;
+        if (typeof idx === 'number') {
+          const focused = focusSearchByIndex(idx);
+          sendResponse({ focused });
+          return true;
+        }
+      }
+      return undefined;
+    };
+
+    chrome.runtime.onMessage.addListener(listener);
+    return () => chrome.runtime.onMessage.removeListener(listener);
+  }, [focusSearchByIndex]);
+
   const refreshModels = useCallback(
     async (aaConfig: EdgeDeckConfig['artificialAnalysis'], forceRefresh = false) => {
       setLoadingModels(true);

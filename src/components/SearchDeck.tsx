@@ -39,31 +39,44 @@ export function SearchDeck({
 
   if (enabledEngines.length === 0) return null;
 
-  const gridColsClass =
-    enabledEngines.length === 1
-      ? 'grid-cols-1 max-w-xl mx-auto w-full'
-      : enabledEngines.length === 2
-        ? 'grid-cols-1 md:grid-cols-2'
-        : 'grid-cols-1 md:grid-cols-3';
+  const hasAnyFocus = focusedId !== null && enabledEngines.length > 1;
 
   return (
     <section aria-label="Search Engines" className="ag-block px-4 py-2.5">
-      <div className={`grid ${gridColsClass} gap-3`}>
+      <div className="flex flex-col md:flex-row gap-3 w-full">
         {enabledEngines.map((engine, idx) => {
           const isFocused = focusedId === engine.id;
+          const isCompressed = hasAnyFocus && !isFocused;
           const value = queries[engine.id] ?? '';
+
+          // Elastic ratio: equal (1:1:1) when idle, active expands smoothly to ~56% while siblings compress cleanly
+          const flexGrow =
+            enabledEngines.length === 1
+              ? 1
+              : !hasAnyFocus
+                ? 1
+                : isFocused
+                  ? 2.7
+                  : 0.72;
 
           return (
             <form
               key={engine.id}
               onSubmit={(e) => handleSubmit(e, engine, false)}
-              className="ag-search-pill rounded-full px-4 py-2.5 flex items-center gap-3"
+              onClick={() => inputRefs.current?.[engine.id]?.focus()}
+              className="ag-search-pill rounded-full px-4 py-2.5 flex items-center gap-2.5 min-w-0 cursor-text"
               style={{
+                flexGrow,
+                flexShrink: 1,
+                flexBasis: '0%',
+                transition:
+                  'flex-grow 320ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, border-color 180ms ease, box-shadow 200ms ease, opacity 180ms ease',
                 backgroundColor: isFocused ? '#ffffff' : undefined,
                 borderColor: isFocused ? 'rgba(59, 130, 246, 0.55)' : undefined,
                 boxShadow: isFocused
-                  ? '0 0 0 4px rgba(59, 130, 246, 0.10)'
+                  ? '0 0 0 4px rgba(59, 130, 246, 0.11), 0 8px 20px -12px rgba(59, 130, 246, 0.25)'
                   : undefined,
+                opacity: isCompressed ? 0.78 : 1,
               }}
             >
               <SearchBrandIcon
@@ -95,9 +108,13 @@ export function SearchDeck({
                     e.currentTarget.blur();
                   }
                 }}
-                placeholder={engine.placeholder || `在 ${engine.name} 中搜索...`}
+                placeholder={
+                  isCompressed
+                    ? engine.name
+                    : engine.placeholder || `在 ${engine.name} 中搜索...`
+                }
                 aria-label={`${engine.name} search`}
-                className="w-full bg-transparent text-[13.5px] text-[#121317] placeholder:text-slate-400 focus:outline-none"
+                className="w-full min-w-0 bg-transparent text-[13.5px] text-[#121317] placeholder:text-slate-400 focus:outline-none truncate"
               />
 
               <div className="shrink-0 flex items-center">
@@ -109,8 +126,8 @@ export function SearchDeck({
                   >
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
-                ) : engine.hotkey ? (
-                  <kbd className="font-mono-clean text-[10.5px] px-2 py-0.5 rounded-full bg-white text-slate-400 border border-slate-200/80 select-none">
+                ) : engine.hotkey && !isCompressed ? (
+                  <kbd className="font-mono-clean text-[10.5px] px-2 py-0.5 rounded-full bg-white text-slate-400 border border-slate-200/80 select-none whitespace-nowrap">
                     {engine.hotkey}
                   </kbd>
                 ) : null}

@@ -207,6 +207,12 @@ export function App() {
         }
       }
 
+      if (!isTyping && e.key === '/') {
+        e.preventDefault();
+        focusSearchByIndex(0);
+        return;
+      }
+
       if (!isTyping && e.key === ',') {
         e.preventDefault();
         setDrawerTab('general');

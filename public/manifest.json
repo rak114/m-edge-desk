@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "EDGE://DECK",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Minimalist customizable Edge new tab with parallel search engines, AI quick launch, and Artificial Analysis LLM Intelligence Index.",
   "chrome_url_overrides": {
     "newtab": "index.html"
@@ -16,22 +16,19 @@
   "commands": {
     "focus-search-1": {
       "suggested_key": {
-        "default": "Alt+1",
-        "mac": "Option+1"
+        "default": "Alt+1"
       },
       "description": "Focus Search Box 1 (Bing)"
     },
     "focus-search-2": {
       "suggested_key": {
-        "default": "Alt+2",
-        "mac": "Option+2"
+        "default": "Alt+2"
       },
       "description": "Focus Search Box 2 (Google)"
     },
     "focus-search-3": {
       "suggested_key": {
-        "default": "Alt+3",
-        "mac": "Option+3"
+        "default": "Alt+3"
       },
       "description": "Focus Search Box 3 (GitHub)"
     }

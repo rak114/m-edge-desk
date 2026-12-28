@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "EDGE://DECK",
+  "version": "1.0.0",
+  "description": "Geek-styled customizable Edge new tab with parallel search engines, AI quick launch, and Artificial Analysis LLM Intelligence Index chart.",
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "permissions": ["storage", "favicon"],
+  "host_permissions": [
+    "https://artificialanalysis.ai/*"
+  ],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}

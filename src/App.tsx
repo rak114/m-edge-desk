@@ -1,0 +1,233 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { EdgeDeckConfig, ModelCachePayload } from './config/schema';
+import {
+  DEFAULT_CONFIG,
+  loadConfig,
+  resetConfig,
+  saveConfig,
+} from './services/storage';
+import { fetchArtificialAnalysisModels } from './services/artificialAnalysis';
+import { StatusBar } from './components/StatusBar';
+import { SearchDeck } from './components/SearchDeck';
+import { QuickLaunch } from './components/QuickLaunch';
+import { IntelligenceChart } from './components/IntelligenceChart';
+import { ConfigDrawer, ConfigTab } from './components/ConfigDrawer';
+
+function matchesHotkey(e: KeyboardEvent, hotkey: string): boolean {
+  const normalized = hotkey.trim().toLowerCase();
+  if (!normalized) return false;
+  const parts = normalized.split('+').map((p) => p.trim());
+  const keyPart = parts[parts.length - 1];
+  const needsAlt = parts.includes('alt');
+  const needsCtrl = parts.includes('ctrl') || parts.includes('cmd');
+  const needsShift = parts.includes('shift');
+
+  return (
+    e.altKey === needsAlt &&
+    (e.ctrlKey || e.metaKey) === needsCtrl &&
+    e.shiftKey === needsShift &&
+    e.key.toLowerCase() === keyPart
+  );
+}
+
+function hasModifier(hotkey: string): boolean {
+  const lower = hotkey.toLowerCase();
+  return lower.includes('alt+') || lower.includes('ctrl+') || lower.includes('cmd+');
+}
+
+export function App() {
+  const [config, setConfig] = useState<EdgeDeckConfig>(DEFAULT_CONFIG);
+  const [hydrated, setHydrated] = useState(false);
+  const [modelPayload, setModelPayload] = useState<ModelCachePayload | null>(null);
+  const [loadingModels, setLoadingModels] = useState(false);
+  const [fetchError, setFetchError] = useState<string | undefined>(undefined);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerTab, setDrawerTab] = useState<ConfigTab>('general');
+
+  const searchInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+
+  const refreshModels = useCallback(
+    async (aaConfig: EdgeDeckConfig['artificialAnalysis'], forceRefresh = false) => {
+      setLoadingModels(true);
+      setFetchError(undefined);
+      try {
+        const result = await fetchArtificialAnalysisModels(aaConfig, { forceRefresh });
+        setModelPayload(result.payload);
+        setFetchError(result.error);
+      } finally {
+        setLoadingModels(false);
+      }
+    },
+    [],
+  );
+
+  useEffect(() => {
+    let active = true;
+    loadConfig().then((loaded) => {
+      if (!active) return;
+      setConfig(loaded);
+      setHydrated(true);
+      refreshModels(loaded.artificialAnalysis, false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [refreshModels]);
+
+  // Apply accent color & custom CSS
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      '--deck-accent',
+      config.profile.accentColor,
+    );
+
+    const styleId = 'edge-deck-custom-css';
+    let styleEl = document.getElementById(styleId) as HTMLStyleElement | null;
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = styleId;
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = config.profile.customCss || '';
+  }, [config.profile.accentColor, config.profile.customCss]);
+
+  // Global keyboard shortcuts (Alt+1/2/3 switches search boxes even while typing!)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && drawerOpen) {
+        setDrawerOpen(false);
+        return;
+      }
+
+      if (drawerOpen) return;
+
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable);
+
+      for (const engine of config.searchEngines) {
+        if (!engine.enabled || !engine.hotkey) continue;
+        if (isTyping && !hasModifier(engine.hotkey)) continue;
+        if (matchesHotkey(e, engine.hotkey)) {
+          e.preventDefault();
+          const inputEl = searchInputRefs.current[engine.id];
+          inputEl?.focus();
+          inputEl?.select();
+          return;
+        }
+      }
+
+      for (const link of config.quickLinks) {
+        if (!link.enabled || !link.hotkey) continue;
+        if (isTyping && !hasModifier(link.hotkey)) continue;
+        if (matchesHotkey(e, link.hotkey)) {
+          e.preventDefault();
+          if (config.profile.openInNewTab) {
+            window.open(link.url, '_blank', 'noopener,noreferrer');
+          } else {
+            window.location.href = link.url;
+          }
+          return;
+        }
+      }
+
+      if (!isTyping && e.key === ',') {
+        e.preventDefault();
+        setDrawerTab('general');
+        setDrawerOpen(true);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [config, drawerOpen]);
+
+  const handleSaveConfig = async (
+    next: EdgeDeckConfig,
+    triggerRefresh = false,
+  ) => {
+    const saved = await saveConfig(next);
+    setConfig(saved);
+    if (triggerRefresh) {
+      await refreshModels(saved.artificialAnalysis, true);
+    }
+  };
+
+  const handleResetConfig = async () => {
+    const restored = await resetConfig();
+    setConfig(restored);
+    await refreshModels(restored.artificialAnalysis, false);
+  };
+
+  const handleChangeDisplayMode = async (mode: 'chart' | 'image') => {
+    const next: EdgeDeckConfig = {
+      ...config,
+      artificialAnalysis: {
+        ...config.artificialAnalysis,
+        displayMode: mode,
+      },
+    };
+    const saved = await saveConfig(next);
+    setConfig(saved);
+  };
+
+  const openConfigAt = (tab: ConfigTab = 'general') => {
+    setDrawerTab(tab);
+    setDrawerOpen(true);
+  };
+
+  return (
+    <div className="bg-antigravity-canvas min-h-screen w-full px-5 sm:px-8 py-3.5 sm:py-4 flex flex-col justify-center">
+      <main
+        className={`w-full max-w-[1060px] mx-auto flex flex-col gap-3.5 transition-opacity duration-200 ${
+          hydrated ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        {/* Top Minimalist Bar */}
+        <StatusBar
+          profile={config.profile}
+          modelPayload={modelPayload}
+          onOpenConfig={openConfigAt}
+        />
+
+        {/* Block 1: Parallel Search Bars (Alt+1 / Alt+2 / Alt+3) */}
+        <SearchDeck
+          engines={config.searchEngines}
+          openInNewTab={config.profile.openInNewTab}
+          inputRefs={searchInputRefs}
+        />
+
+        {/* Block 2: Square AI Quick Launch Icons */}
+        <QuickLaunch
+          links={config.quickLinks}
+          openInNewTab={config.profile.openInNewTab}
+        />
+
+        {/* Block 3: Artificial Analysis Intelligence Index Leaderboard */}
+        <IntelligenceChart
+          aaConfig={config.artificialAnalysis}
+          payload={modelPayload}
+          loading={loadingModels}
+          error={fetchError}
+          onRefresh={() => refreshModels(config.artificialAnalysis, true)}
+          onOpenApiConfig={() => openConfigAt('aa')}
+          onChangeDisplayMode={handleChangeDisplayMode}
+        />
+      </main>
+
+      <ConfigDrawer
+        open={drawerOpen}
+        initialTab={drawerTab}
+        config={config}
+        onClose={() => setDrawerOpen(false)}
+        onSave={handleSaveConfig}
+        onReset={handleResetConfig}
+      />
+    </div>
+  );
+}
+
+export default App;

@@ -1,0 +1,42 @@
+name: Daily Update AA Intelligence Index Chart
+
+on:
+  schedule:
+    # Runs daily at 00:00 UTC (08:00 Beijing Time)
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capture-chart:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium --with-deps
+
+      - name: Capture latest Artificial Analysis Intelligence Index PNG
+        run: node scripts/capture-aa-chart.mjs
+
+      - name: Commit updated snapshot if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add snapshots/aa-intelligence-index.png
+          if git diff --cached --quiet; then
+            echo "No changes in chart snapshot."
+          else
+            git commit -m "chore: update Artificial Analysis Intelligence Index snapshot"
+            git push
+          fi

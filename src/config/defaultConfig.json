@@ -1,0 +1,86 @@
+{
+  "version": 2,
+  "profile": {
+    "title": "Edge Deck",
+    "subtitle": "AI Workspace",
+    "accentColor": "#3b82f6",
+    "showClockSeconds": false,
+    "openInNewTab": false,
+    "customCss": ""
+  },
+  "searchEngines": [
+    {
+      "id": "bing",
+      "name": "Bing",
+      "prefix": "bing",
+      "placeholder": "在 Bing 中搜索...",
+      "urlTemplate": "https://www.bing.com/search?q={query}",
+      "accent": "#0ea5e9",
+      "hotkey": "Alt+1",
+      "enabled": true
+    },
+    {
+      "id": "google",
+      "name": "Google",
+      "prefix": "google",
+      "placeholder": "在 Google 中搜索...",
+      "urlTemplate": "https://www.google.com/search?q={query}",
+      "accent": "#4285f4",
+      "hotkey": "Alt+2",
+      "enabled": true
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "prefix": "github",
+      "placeholder": "在 GitHub 中搜索...",
+      "urlTemplate": "https://github.com/search?q={query}",
+      "accent": "#121317",
+      "hotkey": "Alt+3",
+      "enabled": true
+    }
+  ],
+  "quickLinks": [
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "subtitle": "chatgpt.com",
+      "url": "https://chatgpt.com/",
+      "accent": "#10a37f",
+      "badge": "",
+      "hotkey": "",
+      "enabled": true
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "subtitle": "gemini.google.com",
+      "url": "https://gemini.google.com/",
+      "accent": "#4285f4",
+      "badge": "",
+      "hotkey": "",
+      "enabled": true
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "subtitle": "chat.deepseek.com",
+      "url": "https://chat.deepseek.com/",
+      "accent": "#4d6bfe",
+      "badge": "",
+      "hotkey": "",
+      "enabled": true
+    }
+  ],
+  "artificialAnalysis": {
+    "apiKey": "",
+    "endpoint": "https://artificialanalysis.ai/api/v2/language/models/free",
+    "displayMode": "chart",
+    "snapshotImageUrl": "https://raw.githubusercontent.com/rak114/m-edge-desk/main/snapshots/aa-intelligence-index.png",
+    "refreshIntervalHours": 6,
+    "topN": 12,
+    "chartTheme": "official",
+    "defaultMetric": "intelligence",
+    "openWeightsFilter": "all"
+  }
+}

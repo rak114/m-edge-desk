@@ -77,7 +77,7 @@
   "artificialAnalysis": {
     "apiKey": "",
     "endpoint": "https://artificialanalysis.ai/api/v2/language/models/free",
-    "displayMode": "chart",
+    "displayMode": "image",
     "snapshotImageUrl": "https://raw.githubusercontent.com/rak114/m-edge-desk/main/snapshots/aa-intelligence-index.png",
     "refreshIntervalHours": 6,
     "topN": 12,

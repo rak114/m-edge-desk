@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
 import { EdgeDeckConfig, ModelCachePayload } from './config/schema';
 import {
   DEFAULT_CONFIG,
@@ -7,7 +8,6 @@ import {
   saveConfig,
 } from './services/storage';
 import { fetchArtificialAnalysisModels } from './services/artificialAnalysis';
-import { StatusBar } from './components/StatusBar';
 import { SearchDeck } from './components/SearchDeck';
 import { QuickLaunch } from './components/QuickLaunch';
 import { IntelligenceChart } from './components/IntelligenceChart';
@@ -252,7 +252,7 @@ export function App() {
 
   return (
     <div
-      className={`${backdropClass} relative min-h-screen w-full px-5 sm:px-8 py-3.5 sm:py-4 flex flex-col justify-center overflow-x-hidden`}
+      className={`${backdropClass} relative min-h-screen w-full px-5 sm:px-8 py-4 flex flex-col justify-center overflow-x-hidden`}
       style={
         hasCustomBgImage
           ? {
@@ -268,18 +268,22 @@ export function App() {
         enabled={!hasCustomBgImage && config.profile.backdropStyle === 'antigravity'}
       />
 
+      {/* Detached minimal config icon button pinned to top-right corner of viewport */}
+      <button
+        type="button"
+        onClick={() => openConfigAt('general')}
+        title="自定义配置（快捷键 ,）"
+        aria-label="自定义配置"
+        className="fixed top-4 right-4 z-30 w-9 h-9 rounded-full bg-white/80 hover:bg-white backdrop-blur-md border border-white/90 shadow-[0_4px_14px_-4px_rgba(18,19,23,0.16)] text-slate-600 hover:text-[#121317] flex items-center justify-center transition cursor-pointer"
+      >
+        <SlidersHorizontal className="w-4 h-4" />
+      </button>
+
       <main
-        className={`relative z-10 w-full max-w-[1060px] mx-auto flex flex-col gap-3.5 transition-opacity duration-200 ${
+        className={`relative z-10 w-full max-w-[1180px] mx-auto flex flex-col gap-3 transition-opacity duration-200 ${
           hydrated ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        {/* Top Minimalist Bar */}
-        <StatusBar
-          profile={config.profile}
-          modelPayload={modelPayload}
-          onOpenConfig={openConfigAt}
-        />
-
         {/* Block 1: Parallel Search Bars (Alt+1 / Alt+2 / Alt+3) */}
         <SearchDeck
           engines={config.searchEngines}

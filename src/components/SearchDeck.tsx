@@ -41,7 +41,7 @@ export function SearchDeck({ engines, openInNewTab, inputRefs }: SearchDeckProps
         : 'grid-cols-1 md:grid-cols-3';
 
   return (
-    <section aria-label="Search Engines" className="ag-block px-4 py-3">
+    <section aria-label="Search Engines" className="ag-block px-4 py-2.5">
       <div className={`grid ${gridColsClass} gap-3`}>
         {enabledEngines.map((engine) => {
           const isFocused = focusedId === engine.id;

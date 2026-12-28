@@ -235,7 +235,7 @@ export function IntelligenceChart({
   return (
     <section
       aria-label="Artificial Analysis Intelligence Index"
-      className="ag-block px-5 py-4 sm:px-6 sm:py-4 flex flex-col gap-3"
+      className="ag-block px-5 py-3.5 sm:px-6 sm:py-4 flex flex-col gap-2.5"
     >
       {/* Compact Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -397,19 +397,19 @@ export function IntelligenceChart({
       {isImageMode ? (
         <div className="w-full">
           {activeImageSrc && !imgError ? (
-            <div className="relative rounded-2xl border border-slate-100 bg-slate-50/50 overflow-hidden flex items-center justify-center p-2">
+            <div className="relative rounded-2xl bg-white/95 overflow-hidden flex items-center justify-center">
               <a
                 href={AA_SOURCE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 title="点击前往 Artificial Analysis 官网查看完整交互表"
-                className="block w-full flex justify-center"
+                className="w-full flex items-center justify-center"
               >
                 <img
                   src={activeImageSrc}
                   alt="Artificial Analysis Intelligence Index Snapshot"
                   onError={() => setImgError(true)}
-                  className="max-h-[305px] w-auto max-w-full object-contain rounded-xl"
+                  className="w-full max-h-[calc(100vh-280px)] min-h-[320px] object-contain rounded-xl"
                 />
               </a>
               {localSnapshot && !resolvedRemoteImageUrl && (

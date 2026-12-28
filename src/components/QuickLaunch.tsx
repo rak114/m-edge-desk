@@ -11,7 +11,7 @@ export function QuickLaunch({ links, openInNewTab }: QuickLaunchProps) {
   if (enabledLinks.length === 0) return null;
 
   return (
-    <section aria-label="AI Quick Launch" className="ag-block-tinted px-4 py-3">
+    <section aria-label="AI Quick Launch" className="ag-block-tinted px-4 py-2.5">
       <div className="flex flex-wrap items-center justify-center gap-7 sm:gap-10">
         {enabledLinks.map((item) => (
           <a
@@ -22,7 +22,7 @@ export function QuickLaunch({ links, openInNewTab }: QuickLaunchProps) {
             title={item.url}
             className="group flex flex-col items-center gap-1.5 focus:outline-none"
           >
-            <div className="ag-square-card w-[64px] h-[64px] rounded-[18px] flex items-center justify-center">
+            <div className="ag-square-card w-[58px] h-[58px] rounded-[16px] flex items-center justify-center">
               <AIBrandIcon
                 id={item.id}
                 name={item.name}

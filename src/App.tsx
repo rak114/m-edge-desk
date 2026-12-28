@@ -47,9 +47,11 @@ export function App() {
 
   const initialFocusIndex = (() => {
     const raw = new URLSearchParams(window.location.search).get('focus');
-    if (raw === null) return null;
-    const n = Number(raw);
-    return Number.isInteger(n) && n >= 0 ? n : null;
+    if (raw !== null) {
+      const n = Number(raw);
+      return Number.isInteger(n) && n >= 0 ? n : 0;
+    }
+    return 0;
   })();
 
   const searchInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
@@ -69,7 +71,7 @@ export function App() {
     [config.searchEngines],
   );
 
-  // Handle ?focus=0/1/2 query param triggered by browser-level Alt+1/2/3 command
+  // Focus default search box (Bing, index 0) or ?focus=N on initial page load
   useEffect(() => {
     if (!hydrated || initialFocusIndex === null) return;
 

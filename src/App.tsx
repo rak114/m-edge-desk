@@ -284,16 +284,47 @@ export function App() {
         enabled={!hasCustomBgImage && config.profile.backdropStyle === 'antigravity'}
       />
 
-      {/* Detached minimal config icon button pinned to top-right corner of viewport */}
-      <button
-        type="button"
-        onClick={() => openConfigAt('general')}
-        title="自定义配置（快捷键 ,）"
-        aria-label="自定义配置"
-        className="fixed top-4 right-4 z-30 w-9 h-9 rounded-full bg-white/80 hover:bg-white backdrop-blur-md border border-white/90 shadow-[0_4px_14px_-4px_rgba(18,19,23,0.16)] text-slate-600 hover:text-[#121317] flex items-center justify-center transition cursor-pointer"
-      >
-        <SlidersHorizontal className="w-4 h-4" />
-      </button>
+      {/* Detached minimal utility buttons pinned to top-right corner of viewport */}
+      <div className="fixed top-4 right-4 z-30 flex items-center gap-2">
+        <a
+          href="https://rewards.bing.com/"
+          target={config.profile.openInNewTab ? '_blank' : '_self'}
+          rel={config.profile.openInNewTab ? 'noopener noreferrer' : undefined}
+          title="Microsoft Rewards"
+          aria-label="Microsoft Rewards"
+          className="w-9 h-9 rounded-full bg-white/80 hover:bg-white backdrop-blur-md border border-white/90 shadow-[0_4px_14px_-4px_rgba(18,19,23,0.16)] text-amber-500 hover:text-amber-600 flex items-center justify-center transition cursor-pointer"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="w-[18px] h-[18px]"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="9.5" r="5.5" fill="#F59E0B" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.8" />
+            <path
+              d="M12 6.8l.82 1.66 1.83.27-1.32 1.29.31 1.82L12 10.98l-1.64.86.31-1.82-1.32-1.29 1.83-.27L12 6.8z"
+              fill="currentColor"
+            />
+            <path
+              d="M8.8 14.3L7.5 21l4.5-2.1 4.5 2.1-1.3-6.7"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </a>
+
+        <button
+          type="button"
+          onClick={() => openConfigAt('general')}
+          title="自定义配置（快捷键 ,）"
+          aria-label="自定义配置"
+          className="w-9 h-9 rounded-full bg-white/80 hover:bg-white backdrop-blur-md border border-white/90 shadow-[0_4px_14px_-4px_rgba(18,19,23,0.16)] text-slate-600 hover:text-[#121317] flex items-center justify-center transition cursor-pointer"
+        >
+          <SlidersHorizontal className="w-4 h-4" />
+        </button>
+      </div>
 
       <main
         className={`relative z-10 w-full max-w-[1180px] mx-auto flex flex-col gap-3 transition-opacity duration-200 ${

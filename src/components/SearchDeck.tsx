@@ -6,10 +6,16 @@ import { SearchBrandIcon } from './BrandIcons';
 interface SearchDeckProps {
   engines: SearchEngineConfig[];
   openInNewTab: boolean;
+  initialFocusIndex?: number | null;
   inputRefs: RefObject<Record<string, HTMLInputElement | null>>;
 }
 
-export function SearchDeck({ engines, openInNewTab, inputRefs }: SearchDeckProps) {
+export function SearchDeck({
+  engines,
+  openInNewTab,
+  initialFocusIndex = null,
+  inputRefs,
+}: SearchDeckProps) {
   const enabledEngines = engines.filter((e) => e.enabled);
   const [queries, setQueries] = useState<Record<string, string>>({});
   const [focusedId, setFocusedId] = useState<string | null>(null);
@@ -43,7 +49,7 @@ export function SearchDeck({ engines, openInNewTab, inputRefs }: SearchDeckProps
   return (
     <section aria-label="Search Engines" className="ag-block px-4 py-2.5">
       <div className={`grid ${gridColsClass} gap-3`}>
-        {enabledEngines.map((engine) => {
+        {enabledEngines.map((engine, idx) => {
           const isFocused = focusedId === engine.id;
           const value = queries[engine.id] ?? '';
 
@@ -72,6 +78,7 @@ export function SearchDeck({ engines, openInNewTab, inputRefs }: SearchDeckProps
                     inputRefs.current[engine.id] = el;
                   }
                 }}
+                autoFocus={initialFocusIndex === idx}
                 type="text"
                 value={value}
                 onFocus={() => setFocusedId(engine.id)}

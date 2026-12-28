@@ -45,6 +45,13 @@ export function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerTab, setDrawerTab] = useState<ConfigTab>('general');
 
+  const initialFocusIndex = (() => {
+    const raw = new URLSearchParams(window.location.search).get('focus');
+    if (raw === null) return null;
+    const n = Number(raw);
+    return Number.isInteger(n) && n >= 0 ? n : null;
+  })();
+
   const searchInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   const focusSearchByIndex = useCallback(
@@ -64,18 +71,19 @@ export function App() {
 
   // Handle ?focus=0/1/2 query param triggered by browser-level Alt+1/2/3 command
   useEffect(() => {
-    if (!hydrated) return;
-    const params = new URLSearchParams(window.location.search);
-    const focusParam = params.get('focus');
-    if (focusParam === null) return;
-    const idx = Number(focusParam);
-    if (!Number.isInteger(idx) || idx < 0) return;
+    if (!hydrated || initialFocusIndex === null) return;
 
     const raf = window.requestAnimationFrame(() => {
-      focusSearchByIndex(idx);
+      focusSearchByIndex(initialFocusIndex);
     });
-    return () => window.cancelAnimationFrame(raf);
-  }, [hydrated, focusSearchByIndex]);
+    const timer = window.setTimeout(() => {
+      focusSearchByIndex(initialFocusIndex);
+    }, 60);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+    };
+  }, [hydrated, initialFocusIndex, focusSearchByIndex]);
 
   // Listen for background.js chrome.commands messages (works even when focus is in Edge address bar)
   useEffect(() => {
@@ -288,6 +296,7 @@ export function App() {
         <SearchDeck
           engines={config.searchEngines}
           openInNewTab={config.profile.openInNewTab}
+          initialFocusIndex={initialFocusIndex}
           inputRefs={searchInputRefs}
         />
 

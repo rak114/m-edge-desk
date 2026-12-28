@@ -6,6 +6,7 @@
     "accentColor": "#3b82f6",
     "backdropStyle": "antigravity",
     "backgroundImageUrl": "",
+    "autoReleaseOmnibox": true,
     "showClockSeconds": false,
     "openInNewTab": false,
     "customCss": ""

@@ -408,23 +408,23 @@ export function ConfigDrawer({
                 </label>
               </div>
 
-              <div className="flex flex-wrap gap-6 pt-1">
+              <div className="flex flex-wrap gap-5 pt-1">
                 <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                   <input
                     type="checkbox"
-                    checked={draft.profile.showClockSeconds}
+                    checked={draft.profile.autoReleaseOmnibox}
                     onChange={(e) =>
                       syncDraft({
                         ...draft,
                         profile: {
                           ...draft.profile,
-                          showClockSeconds: e.target.checked,
+                          autoReleaseOmnibox: e.target.checked,
                         },
                       })
                     }
                     className="accent-[#121317]"
                   />
-                  <span>时钟显示秒数</span>
+                  <span>新标签页直接进入页面焦点（Alt+1/2/3 与 / 零刷新秒响应）</span>
                 </label>
 
                 <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
